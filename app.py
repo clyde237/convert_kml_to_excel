@@ -8,10 +8,26 @@ st.set_page_config(page_title="Convertisseur KML vers Excel", page_icon="🗺️
 st.title("🗺️ Convertisseur KML vers Excel")
 st.markdown("Importez vos fichiers KML et téléchargez un fichier Excel contenant toutes les données extraites.")
 
-uploaded_files = st.file_uploader("Choisissez un ou plusieurs fichiers KML", type=["kml"], accept_multiple_files=True)
+if "uploader_key" not in st.session_state:
+    st.session_state.uploader_key = 0
+
+uploaded_files = st.file_uploader(
+    "Choisissez un ou plusieurs fichiers KML", 
+    type=["kml"], 
+    accept_multiple_files=True,
+    key=f"uploader_{st.session_state.uploader_key}"
+)
 
 if uploaded_files:
-    if st.button("Convertir en Excel", type="primary"):
+    col1, col2 = st.columns([1, 1])
+    with col1:
+        if st.button("🗑️ Vider la zone d'upload", use_container_width=True):
+            st.session_state.uploader_key += 1
+            st.rerun()
+    with col2:
+        convert_btn = st.button("Convertir en Excel", type="primary", use_container_width=True)
+
+    if convert_btn:
         with st.spinner("Conversion en cours..."):
             all_rows = []
             errors = []
